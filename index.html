@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rozana Fashion Buying Review</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #1a1208; --cream: #f5f0e8; --warm: #e8dfc8;
+    --rust: #c4501a; --gold: #d4a843; --sage: #5c7a5a;
+    --accept: #5c7a5a; --reject: #c4501a; --discuss: #d4a843;
+    --card-bg: #faf7f1; --border: #d4c9b0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--cream); font-family: 'DM Sans', sans-serif; color: var(--ink); min-height: 100vh; }
+  .header { background: var(--ink); color: var(--cream); padding: 20px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .header-left { display: flex; align-items: baseline; gap: 14px; }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 3px; color: var(--gold); }
+  .subtitle { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #a09070; font-weight: 500; }
+  .header-meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .meta-field { display: flex; flex-direction: column; gap: 2px; }
+  .meta-field label { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: #a09070; }
+  .meta-field input, .meta-field .ro-val { background: transparent; border: none; border-bottom: 1px solid #4a4030; color: var(--cream); font-family: 'DM Mono', monospace; font-size: 12px; padding: 2px 0; width: 130px; outline: none; }
+  .meta-field input::placeholder { color: #5a503a; }
+  .meta-field .ro-val { display:block; }
+
+  .stage-bar { background: #2a1e0e; color: var(--cream); padding: 10px 32px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .stage-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 600; background: #1a1208; color: #7a6a50; border: 1px solid #3a2e1e; }
+  .stage-pill.done { color: var(--sage); border-color: var(--sage); }
+  .stage-pill.active { color: var(--gold); border-color: var(--gold); background: #3a2e1e; }
+  .stage-arrow { color: #5a503a; font-size: 12px; }
+  .stage-reviewer { margin-left: auto; font-size: 11px; color: #a09070; font-family: 'DM Mono', monospace; }
+  .stage-reviewer .change { color: var(--gold); cursor: pointer; text-decoration: underline; margin-left: 6px; }
+
+  .toolbar { background: var(--warm); border-bottom: 2px solid var(--border); padding: 10px 32px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .toolbar-label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: #7a6a50; font-weight: 600; }
+  .btn { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; padding: 7px 16px; border: none; cursor: pointer; border-radius: 2px; transition: all 0.15s; }
+  .btn-add { background: var(--ink); color: var(--gold); }
+  .btn-add:hover { background: #2e2010; }
+  .btn-export { background: var(--rust); color: white; }
+  .btn-export:hover { background: #a03a10; }
+  .btn-clear { background: transparent; color: #9a8a70; border: 1px solid var(--border); }
+  .btn-clear:hover { background: var(--border); }
+  .btn-submit { background: var(--sage); color: white; padding: 9px 22px; }
+  .btn-submit:hover { background: #4a6248; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .item-count { margin-left: auto; font-family: 'DM Mono', monospace; font-size: 11px; color: #9a8a70; }
+  .item-count span { color: var(--rust); font-weight: 600; font-size: 14px; }
+  .save-status { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--sage); letter-spacing: 1px; text-transform: uppercase; opacity: 0; transition: opacity 0.3s; }
+  .save-status.show { opacity: 1; }
+
+  .summary-strip { background: #2a1e0e; color: var(--cream); padding: 8px 32px; display: flex; gap: 32px; align-items: center; flex-wrap: wrap; }
+  .summary-strip .s-item { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+  .s-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .s-dot.accept { background: var(--accept); } .s-dot.reject { background: var(--reject); }
+  .s-dot.discuss { background: var(--discuss); } .s-dot.pending { background: #7a6a50; }
+  .s-val { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 600; margin-left: 2px; }
+
+  .cards-container { padding: 28px 32px; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+  .item-card { background: var(--card-bg); border: 1.5px solid var(--border); border-radius: 4px; overflow: hidden; position: relative; transition: box-shadow 0.2s; }
+  .item-card:hover { box-shadow: 0 4px 20px rgba(26,18,8,0.12); }
+  .item-card.status-accept { border-color: var(--accept); border-left: 4px solid var(--accept); }
+  .item-card.status-reject { border-color: var(--reject); border-left: 4px solid var(--reject); opacity: 0.78; }
+  .item-card.status-discuss { border-color: var(--discuss); border-left: 4px solid var(--discuss); }
+
+  .card-number { position: absolute; top: 10px; left: 12px; font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--border); letter-spacing: 1px; line-height: 1; pointer-events: none; z-index: 1; }
+  .item-card.status-accept .card-number { color: var(--accept); opacity: 0.4; }
+  .item-card.status-reject .card-number { color: var(--reject); opacity: 0.4; }
+  .item-card.status-discuss .card-number { color: var(--discuss); opacity: 0.4; }
+
+  .upstream-row { display: flex; gap: 6px; padding: 8px 12px 0; flex-wrap: wrap; }
+  .upstream-badge { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; font-weight: 600; padding: 3px 8px; border-radius: 12px; display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--border); color: #7a6a50; background: rgba(255,255,255,0.5); }
+  .upstream-badge .stage-name { color: #5a503a; }
+  .upstream-badge.accept { border-color: var(--accept); color: var(--accept); }
+  .upstream-badge.discuss { border-color: var(--discuss); color: #8a6a20; }
+  .upstream-badge.reject { border-color: var(--reject); color: var(--reject); }
+  .upstream-badge.pending { color: #b0a080; }
+  .upstream-badge .note { font-weight: 400; text-transform: none; letter-spacing: 0; font-style: italic; margin-left: 4px; }
+
+  .photo-zone { height: 200px; background: var(--warm); display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; overflow: hidden; border-bottom: 1px solid var(--border); }
+  .photo-zone.no-edit { cursor: default; }
+  .photo-zone img { width: 100%; height: 100%; object-fit: cover; }
+  .photo-placeholder { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #b0a080; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; font-weight: 600; pointer-events: none; }
+  .photo-placeholder svg { opacity: 0.4; }
+  .photo-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .photo-remove { position: absolute; top: 6px; right: 6px; background: rgba(26,18,8,0.7); color: white; border: none; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-size: 13px; display: none; align-items: center; justify-content: center; z-index: 2; }
+  .photo-zone.has-photo:hover .photo-remove { display: flex; }
+
+  .card-body { padding: 14px 14px 10px 14px; }
+  .field-row { display: flex; gap: 10px; margin-bottom: 10px; }
+  .field-row.full { flex-direction: column; }
+  .field { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+  .field label { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: #9a8a70; font-weight: 600; }
+  .field input, .field textarea { background: transparent; border: none; border-bottom: 1px solid var(--border); font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--ink); padding: 3px 0; outline: none; transition: border-color 0.15s; width: 100%; }
+  .field input:focus, .field textarea:focus { border-bottom-color: var(--rust); }
+  .field input::placeholder, .field textarea::placeholder { color: #c4b898; font-size: 12px; }
+  .field .ro-val { font-size: 13px; color: var(--ink); padding: 3px 0; border-bottom: 1px solid var(--border); min-height: 24px; }
+
+  .numericals { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; background: var(--warm); padding: 10px 10px 8px; border-radius: 3px; border: 1px solid var(--border); }
+  .num-field { display: flex; flex-direction: column; gap: 3px; }
+  .num-field label { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: #9a8a70; font-weight: 600; }
+  .num-field input { background: transparent; border: none; border-bottom: 1px solid #c4b898; font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; color: var(--ink); padding: 2px 0; outline: none; width: 100%; transition: border-color 0.15s; }
+  .num-field input:focus { border-bottom-color: var(--rust); }
+  .num-field input::placeholder { color: #c4b898; font-size: 11px; font-family: 'DM Sans', sans-serif; }
+  .num-field .ro-val { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; color: var(--ink); padding: 2px 0; border-bottom: 1px solid #c4b898; min-height: 22px; }
+  .imu-display { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 600; padding: 2px 0; color: var(--sage); border-bottom: 1px solid #c4b898; min-height: 22px; }
+
+  .verdict-row { display: flex; gap: 6px; margin-top: 8px; }
+  .verdict-btn { flex: 1; padding: 7px 4px; border: 1.5px solid var(--border); background: transparent; font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; border-radius: 2px; transition: all 0.15s; color: #9a8a70; }
+  .verdict-btn:hover { opacity: 0.85; }
+  .verdict-btn.accept.active { background: var(--accept); border-color: var(--accept); color: white; }
+  .verdict-btn.reject.active { background: var(--reject); border-color: var(--reject); color: white; }
+  .verdict-btn.discuss.active { background: var(--discuss); border-color: var(--discuss); color: white; }
+
+  .comment-row { margin-top: 8px; }
+  .comment-row label { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: #9a8a70; font-weight: 600; display: block; margin-bottom: 3px; }
+  .comment-row input { width: 100%; background: transparent; border: none; border-bottom: 1px dashed var(--border); font-family: 'DM Sans', sans-serif; font-size: 11px; color: var(--ink); padding: 3px 0; outline: none; }
+  .comment-row input::placeholder { color: #c4b898; }
+  .comment-row input:focus { border-bottom-color: var(--discuss); }
+
+  .card-remove { position: absolute; top: 8px; right: 8px; background: rgba(196,80,26,0.12); color: var(--rust); border: none; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; transition: background 0.15s; line-height: 1; z-index: 3; }
+  .card-remove:hover { background: rgba(196,80,26,0.25); }
+
+  .empty-state { grid-column: 1/-1; text-align: center; padding: 60px 20px; color: #b0a080; }
+  .empty-state h3 { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: 2px; color: var(--border); margin-bottom: 8px; }
+  .empty-state p { font-size: 13px; }
+
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(26,18,8,0.7); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--card-bg); border: 1.5px solid var(--border); padding: 28px 32px; max-width: 520px; width: 100%; border-radius: 4px; max-height: 90vh; overflow-y: auto; }
+  .modal h2 { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 2px; margin-bottom: 6px; }
+  .modal p { font-size: 12px; color: #7a6a50; margin-bottom: 16px; line-height: 1.5; }
+  .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .modal-actions .btn { flex: 1; padding: 10px; font-size: 12px; min-width: 110px; }
+
+  .url-block { background: var(--warm); padding: 10px 12px; border-radius: 3px; margin-bottom: 10px; border: 1px solid var(--border); }
+  .url-block .label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: #7a6a50; font-weight: 600; margin-bottom: 4px; }
+  .url-block .url { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--ink); word-break: break-all; user-select: all; padding: 4px 6px; background: white; border-radius: 2px; border: 1px solid var(--border); }
+  .url-block .actions { display: flex; gap: 6px; margin-top: 6px; }
+  .url-block button { font-size: 10px; padding: 5px 10px; }
+
+  .name-input { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 3px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink); outline: none; }
+  .name-input:focus { border-color: var(--rust); }
+
+  .focus-mode { display: none; position: fixed; inset: 0; background: var(--cream); z-index: 200; flex-direction: column; overflow: hidden; }
+  .focus-mode.open { display: flex; }
+  .focus-header { background: var(--ink); color: var(--cream); padding: 12px 24px; display: flex; align-items: center; gap: 16px; }
+  .focus-header .focus-progress { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--gold); }
+  .focus-header .focus-close { margin-left: auto; background: transparent; border: 1px solid #4a4030; color: var(--cream); padding: 5px 14px; border-radius: 2px; cursor: pointer; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+  .focus-body { flex: 1; overflow-y: auto; display: flex; align-items: flex-start; justify-content: center; padding: 28px 20px; }
+  .focus-card { background: var(--card-bg); border: 1.5px solid var(--border); border-radius: 4px; max-width: 540px; width: 100%; overflow: hidden; }
+  .focus-card .photo-zone { height: 320px; }
+  .focus-footer { background: var(--warm); border-top: 1px solid var(--border); padding: 12px 24px; display: flex; align-items: center; gap: 12px; }
+  .focus-footer button.nav { background: transparent; border: 1.5px solid var(--border); padding: 8px 18px; border-radius: 2px; cursor: pointer; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--ink); }
+  .focus-footer button.nav:hover { background: var(--border); }
+  .focus-footer button.nav:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .summary-view { padding: 28px 32px; }
+  .summary-view .matrix { width: 100%; border-collapse: collapse; background: var(--card-bg); border: 1px solid var(--border); }
+  .summary-view .matrix th, .summary-view .matrix td { padding: 8px 12px; border: 1px solid var(--border); font-size: 12px; text-align: left; vertical-align: top; }
+  .summary-view .matrix th { background: var(--ink); color: var(--gold); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; font-size: 10px; }
+  .summary-view .matrix td.verdict { font-weight: 600; text-transform: uppercase; font-size: 10px; letter-spacing: 1px; }
+  .summary-view .matrix td.accept { color: var(--accept); }
+  .summary-view .matrix td.discuss { color: #8a6a20; }
+  .summary-view .matrix td.reject { color: var(--reject); }
+  .summary-view .matrix td.pending { color: #b0a080; font-style: italic; }
+  .summary-view .matrix .item-thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 2px; }
+
+  .loader { display: none; padding: 60px 20px; text-align: center; color: #b0a080; }
+  .loader.show { display: block; }
+  .loader-spin { display: inline-block; width: 24px; height: 24px; border: 3px solid var(--border); border-top-color: var(--rust); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media print {
+    .toolbar, .summary-strip, .card-remove, .btn, .modal-overlay, .photo-remove, .stage-bar { display: none !important; }
+    body { background: white; }
+    .header { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .cards-container { grid-template-columns: repeat(2, 1fr); padding: 16px; gap: 14px; }
+    .item-card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="logo">ROZANA</div>
+    <div class="subtitle" id="subtitle">Fashion Buying Review</div>
+  </div>
+  <div class="header-meta" id="headerMeta"></div>
+</div>
+
+<div class="stage-bar" id="stageBar" style="display:none">
+  <span class="stage-pill" id="pill-design-lead">① Design Lead</span>
+  <span class="stage-arrow">→</span>
+  <span class="stage-pill" id="pill-category-head">② Category Head</span>
+  <span class="stage-arrow">→</span>
+  <span class="stage-pill" id="pill-final">③ Final Approver</span>
+  <span class="stage-reviewer" id="stageReviewer"></span>
+</div>
+
+<div class="toolbar" id="toolbar"></div>
+
+<div class="summary-strip" id="summaryStrip" style="display:none">
+  <div class="s-item"><div class="s-dot accept"></div> Accepted <span class="s-val" id="acceptCount">0</span></div>
+  <div class="s-item"><div class="s-dot reject"></div> Rejected <span class="s-val" id="rejectCount">0</span></div>
+  <div class="s-item"><div class="s-dot discuss"></div> Discuss <span class="s-val" id="discussCount">0</span></div>
+  <div class="s-item"><div class="s-dot pending"></div> Pending <span class="s-val" id="pendingCount">0</span></div>
+  <div class="s-item" style="margin-left:auto" id="outflowWrap">Total CP Outflow (Accepted): <span class="s-val" id="totalOutflow" style="color:var(--gold)">₹0</span></div>
+</div>
+
+<div class="loader" id="loader"><div class="loader-spin"></div><p style="margin-top:12px">Loading…</p></div>
+
+<div class="cards-container" id="cardsContainer"></div>
+<div class="summary-view" id="summaryView" style="display:none"></div>
+
+<div class="modal-overlay" id="urlsModal">
+  <div class="modal">
+    <h2>Submitted!</h2>
+    <p>Share the <strong>Design Lead</strong> link first. Once they finish, their page will show the next link to forward.</p>
+    <div id="urlsContent"></div>
+    <div class="modal-actions">
+      <button class="btn btn-export" onclick="copyDesignLeadWhatsApp()">Copy WhatsApp for Design Lead</button>
+      <button class="btn btn-clear" onclick="closeUrlsModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="nameModal">
+  <div class="modal">
+    <h2 id="nameModalTitle">Who's reviewing?</h2>
+    <p>Your name goes on the audit trail for this stage. We'll remember it on this device.</p>
+    <input type="text" class="name-input" id="reviewerNameInput" placeholder="Your name"/>
+    <div class="modal-actions">
+      <button class="btn btn-submit" onclick="saveReviewerName()">Continue</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="advanceModal">
+  <div class="modal">
+    <h2 id="advanceTitle">Send to next reviewer</h2>
+    <p id="advanceText"></p>
+    <div id="advanceUrlBlock"></div>
+    <div class="modal-actions">
+      <button class="btn btn-export" id="advanceCopyBtn">Copy WhatsApp for next reviewer</button>
+      <button class="btn btn-clear" onclick="closeAdvanceModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="focus-mode" id="focusMode">
+  <div class="focus-header">
+    <span style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:var(--gold)">REVIEW ONE BY ONE</span>
+    <span class="focus-progress" id="focusProgress"></span>
+    <button class="focus-close" onclick="closeFocus()">Exit</button>
+  </div>
+  <div class="focus-body" id="focusBody"></div>
+  <div class="focus-footer">
+    <button class="nav" id="focusPrev" onclick="focusGo(-1)">← Previous</button>
+    <span style="font-size:11px;color:#7a6a50;flex:1;text-align:center">Tap a verdict to save and auto-advance</span>
+    <button class="nav" id="focusNext" onclick="focusGo(1)">Next →</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const STAGE_LABEL = { 'design-lead':'Design Lead', 'category-head':'Category Head', 'final':'Final Approver' };
+const STAGES = ['design-lead','category-head','final'];
+
+function urlParam(k) { return new URL(window.location.href).searchParams.get(k); }
+
+const MODE = (() => {
+  const id = urlParam('id');
+  const stage = urlParam('stage');
+  if (!id) return { kind: 'buyer' };
+  if (stage === 'view') return { kind: 'view', id };
+  if (STAGES.indexOf(stage) >= 0) return { kind: 'review', id, stage };
+  return { kind: 'view', id };
+})();
+
+let buyerCards = [];
+let buyerCardCounter = 0;
+let submissionData = null;
+let submittedMeta = null;
+let submittedUrls = null;
+
+// ============================================================
+//  SUPABASE CLIENT (client-side)
+// ============================================================
+const CFG = window.ROZANA_CONFIG || {};
+if (!CFG.SUPABASE_URL || !CFG.SUPABASE_ANON_KEY ||
+    CFG.SUPABASE_URL.includes('PASTE_') || CFG.SUPABASE_ANON_KEY.includes('PASTE_')) {
+  alert('Setup incomplete — open config.js and paste your Supabase URL and ANON key.');
+}
+const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+
+const PHOTOS_BUCKET = 'buying-photos';
+
+// snake_case (DB) -> camelCase (UI) maps
+const SUB_DB_TO_API = {
+  submission_id:'submissionId', buyer:'buyer', market:'market', visit_date:'visitDate',
+  category:'category', created_at:'createdAt', current_stage:'currentStage',
+  design_lead_name:'designLeadName', design_lead_completed_at:'designLeadCompletedAt',
+  category_head_name:'categoryHeadName', category_head_completed_at:'categoryHeadCompletedAt',
+  final_name:'finalName', final_completed_at:'finalCompletedAt'
+};
+const ITEM_DB_TO_API = {
+  item_id:'itemId', submission_id:'submissionId', order_num:'orderNum',
+  description:'description', photo_url:'photoUrl', cp:'cp', mrp:'mrp', imu_pct:'imuPct',
+  moq:'moq', sell_through_pct:'sellThroughPct', vendor:'vendor', comment:'comment',
+  design_lead_verdict:'designLeadVerdict', design_lead_note:'designLeadNote', design_lead_at:'designLeadAt',
+  category_head_verdict:'categoryHeadVerdict', category_head_note:'categoryHeadNote', category_head_at:'categoryHeadAt',
+  final_verdict:'finalVerdict', final_note:'finalNote', final_at:'finalAt'
+};
+function subRowToApi(r) { const o={}; for (const [k,v] of Object.entries(SUB_DB_TO_API)) o[v] = r[k] ?? ''; return o; }
+function itemRowToApi(r){ const o={}; for (const [k,v] of Object.entries(ITEM_DB_TO_API)) o[v] = r[k] ?? ''; return o; }
+
+const STAGE_VERDICT_COL = { 'design-lead':'design_lead_verdict', 'category-head':'category_head_verdict', 'final':'final_verdict' };
+const STAGE_NOTE_COL    = { 'design-lead':'design_lead_note',    'category-head':'category_head_note',    'final':'final_note' };
+const STAGE_AT_COL      = { 'design-lead':'design_lead_at',      'category-head':'category_head_at',      'final':'final_at' };
+const STAGE_NAME_COL    = { 'design-lead':'design_lead_name',    'category-head':'category_head_name',    'final':'final_name' };
+const STAGE_DONE_COL    = { 'design-lead':'design_lead_completed_at', 'category-head':'category_head_completed_at', 'final':'final_completed_at' };
+
+function newId(prefix) {
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const arr = new Uint32Array(8);
+  (window.crypto && window.crypto.getRandomValues) ? window.crypto.getRandomValues(arr)
+    : arr.forEach((_,i,a)=> a[i] = Math.floor(Math.random()*0xffffffff));
+  let s = ''; for (let i=0;i<8;i++) s += chars.charAt(arr[i] % chars.length);
+  return prefix + '-' + s;
+}
+function numOrNull(v) { const n = parseFloat(v); return Number.isFinite(n) ? n : null; }
+function computeImuVal(cp, mrp) { const c=parseFloat(cp), m=parseFloat(mrp); return (c>0 && m>0 && m>c) ? Math.round((m-c)/m*1000)/10 : null; }
+function getBaseUrl() {
+  // Origin + path up to (but not including) the filename, ensuring trailing slash
+  return (window.location.origin + window.location.pathname).replace(/[^/]*$/, '');
+}
+function buildStageUrls(submissionId) {
+  const base = getBaseUrl();
+  const u = stage => `${base}?id=${encodeURIComponent(submissionId)}&stage=${stage}`;
+  return { 'design-lead':u('design-lead'), 'category-head':u('category-head'), 'final':u('final'), 'view':u('view') };
+}
+
+function dataUrlToBlob(dataUrl) {
+  const [header, b64] = dataUrl.split(',');
+  const mime = (header.match(/:(.*?);/) || [,'image/jpeg'])[1];
+  const bin = atob(b64);
+  const buf = new Uint8Array(bin.length);
+  for (let i=0;i<bin.length;i++) buf[i] = bin.charCodeAt(i);
+  return new Blob([buf], { type: mime });
+}
+async function uploadPhotoDataUrl(dataUrl, baseName) {
+  if (!dataUrl || !/^data:image\//.test(dataUrl)) return '';
+  const blob = dataUrlToBlob(dataUrl);
+  const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg','jpg');
+  const path = `${baseName}.${ext}`;
+  const { error } = await sb.storage.from(PHOTOS_BUCKET).upload(path, blob, { contentType: blob.type, upsert: false });
+  if (error) { console.warn('photo upload:', error.message); return ''; }
+  const { data } = sb.storage.from(PHOTOS_BUCKET).getPublicUrl(path);
+  return (data && data.publicUrl) || '';
+}
+
+// ------------ "API" actions, executed client-side ------------
+const STAGES_CONST = ['design-lead','category-head','final'];
+
+async function apiSubmit({ meta, items }) {
+  if (!Array.isArray(items) || items.length === 0) throw new Error('No items');
+  const submissionId = newId('S');
+  const firstStage = STAGES_CONST[0];
+
+  const { error: subErr } = await sb.from('submissions').insert({
+    submission_id: submissionId,
+    buyer: meta.buyer || '', market: meta.market || '',
+    visit_date: meta.visitDate || '', category: meta.category || '',
+    current_stage: firstStage
+  });
+  if (subErr) throw new Error('submissions insert: ' + subErr.message);
+
+  const photoUrls = await Promise.all(items.map((it, idx) =>
+    it.photoDataUrl ? uploadPhotoDataUrl(it.photoDataUrl, `${submissionId}-${idx+1}`).catch(() => '') : Promise.resolve('')
+  ));
+
+  const itemRows = items.map((it, idx) => ({
+    item_id: newId('I'),
+    submission_id: submissionId,
+    order_num: idx + 1,
+    description: it.description || '',
+    photo_url: photoUrls[idx] || '',
+    cp: numOrNull(it.cp), mrp: numOrNull(it.mrp),
+    imu_pct: computeImuVal(it.cp, it.mrp),
+    moq: numOrNull(it.moq), sell_through_pct: numOrNull(it.st),
+    vendor: it.vendor || '', comment: it.comment || ''
+  }));
+  const { error: itemsErr } = await sb.from('items').insert(itemRows);
+  if (itemsErr) throw new Error('items insert: ' + itemsErr.message);
+
+  return { submissionId, currentStage: firstStage, stageUrls: buildStageUrls(submissionId) };
+}
+
+async function apiGet({ id }) {
+  if (!id) throw new Error('Missing id');
+  const [{ data: subRow, error: subErr }, { data: itemRows, error: itemsErr }] = await Promise.all([
+    sb.from('submissions').select('*').eq('submission_id', id).maybeSingle(),
+    sb.from('items').select('*').eq('submission_id', id).order('order_num', { ascending: true })
+  ]);
+  if (subErr) throw new Error(subErr.message);
+  if (itemsErr) throw new Error(itemsErr.message);
+  if (!subRow) throw new Error('Submission not found');
+  return {
+    submission: subRowToApi(subRow),
+    items: (itemRows || []).map(itemRowToApi),
+    stageUrls: buildStageUrls(id),
+    stages: STAGES_CONST,
+    stageLabels: STAGE_LABEL
+  };
+}
+
+async function apiSetVerdict({ id, itemId, stage, verdict, note, reviewerName }) {
+  if (!id || !itemId || !stage) throw new Error('Missing id/itemId/stage');
+  const patch = {
+    [STAGE_VERDICT_COL[stage]]: verdict || null,
+    [STAGE_NOTE_COL[stage]]: note || '',
+    [STAGE_AT_COL[stage]]: verdict ? new Date().toISOString() : null
+  };
+  const { error } = await sb.from('items').update(patch).eq('item_id', itemId).eq('submission_id', id);
+  if (error) throw new Error(error.message);
+  if (reviewerName) {
+    await sb.from('submissions').update({ [STAGE_NAME_COL[stage]]: reviewerName }).eq('submission_id', id);
+  }
+  return {};
+}
+
+async function apiAdvance({ id, fromStage, reviewerName }) {
+  if (!id || !fromStage) throw new Error('Missing id/fromStage');
+  const i = STAGES_CONST.indexOf(fromStage);
+  if (i < 0) throw new Error('Bad stage');
+  const nextStage = i < STAGES_CONST.length - 1 ? STAGES_CONST[i + 1] : 'complete';
+  const patch = {
+    [STAGE_DONE_COL[fromStage]]: new Date().toISOString(),
+    current_stage: nextStage
+  };
+  if (reviewerName) patch[STAGE_NAME_COL[fromStage]] = reviewerName;
+  const { error } = await sb.from('submissions').update(patch).eq('submission_id', id);
+  if (error) throw new Error(error.message);
+  return { nextStage, stageUrls: buildStageUrls(id) };
+}
+
+// Router that mimics the previous fetch-based interface
+async function apiCall(action, body) {
+  switch (action) {
+    case 'submit':       return apiSubmit(body);
+    case 'get':          return apiGet(body);
+    case 'set-verdict':  return apiSetVerdict(body);
+    case 'advance':      return apiAdvance(body);
+    default: throw new Error('Unknown action: ' + action);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (MODE.kind === 'buyer') initBuyerMode();
+  else if (MODE.kind === 'review') initReviewMode();
+  else initViewMode();
+});
+
+// ============================================================
+//  BUYER MODE
+// ============================================================
+function initBuyerMode() {
+  document.getElementById('subtitle').textContent = 'Fashion Buying Review';
+  document.getElementById('headerMeta').innerHTML = `
+    <div class="meta-field"><label>Buyer Name</label><input type="text" id="buyerName" placeholder="Enter name"/></div>
+    <div class="meta-field"><label>Market / Vendor</label><input type="text" id="marketName" placeholder="e.g. Nehru Place"/></div>
+    <div class="meta-field"><label>Visit Date</label><input type="date" id="visitDate"/></div>
+    <div class="meta-field"><label>Category</label><input type="text" id="category" placeholder="e.g. Women Ethnic"/></div>
+  `;
+  document.getElementById('toolbar').innerHTML = `
+    <span class="toolbar-label">Items</span>
+    <button class="btn btn-add" onclick="addBuyerCard()">+ Add Item</button>
+    <button class="btn btn-clear" onclick="clearAllBuyer()">Clear All</button>
+    <button class="btn btn-submit" id="submitBtn" onclick="submitForReview()" disabled>Submit for Review →</button>
+    <span class="save-status" id="saveStatus">✓ Saved</span>
+    <div class="item-count">Total: <span id="totalCount">0</span> items</div>
+  `;
+  document.getElementById('summaryStrip').style.display = 'none';
+  try { document.getElementById('visitDate').valueAsDate = new Date(); } catch(e) {}
+
+  restoreBuyerDraft();
+  renderBuyerCards();
+  updateBuyerSubmitState();
+
+  ['buyerName','marketName','visitDate','category'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => { saveBuyerDraft(); updateBuyerSubmitState(); });
+  });
+}
+
+const BUYER_DRAFT_KEY = 'rozana-buyer-draft-gh-v1';
+function saveBuyerDraft() {
+  buyerCards.forEach(c => {
+    const root = document.getElementById('bcard-' + c.id);
+    if (!root) return;
+    c.description = root.querySelector('[data-key="description"]')?.value || '';
+    c.cp  = root.querySelector('#cp-'+c.id)?.value || '';
+    c.mrp = root.querySelector('#mrp-'+c.id)?.value || '';
+    c.moq = root.querySelector('#moq-'+c.id)?.value || '';
+    c.st  = root.querySelector('#st-'+c.id)?.value || '';
+    c.vendor  = root.querySelector('[data-key="vendor"]')?.value || '';
+    c.comment = root.querySelector('[data-key="comment"]')?.value || '';
+  });
+  const state = {
+    meta: {
+      buyer:    document.getElementById('buyerName').value,
+      market:   document.getElementById('marketName').value,
+      visitDate:document.getElementById('visitDate').value,
+      category: document.getElementById('category').value
+    },
+    cards: buyerCards,
+    counter: buyerCardCounter
+  };
+  try { localStorage.setItem(BUYER_DRAFT_KEY, JSON.stringify(state)); flashSave(); } catch(e) {}
+}
+function restoreBuyerDraft() {
+  try {
+    const raw = localStorage.getItem(BUYER_DRAFT_KEY);
+    if (!raw) return;
+    const st = JSON.parse(raw);
+    if (st.meta) {
+      document.getElementById('buyerName').value = st.meta.buyer || '';
+      document.getElementById('marketName').value = st.meta.market || '';
+      document.getElementById('visitDate').value = st.meta.visitDate || '';
+      document.getElementById('category').value = st.meta.category || '';
+    }
+    buyerCards = Array.isArray(st.cards) ? st.cards : [];
+    buyerCardCounter = st.counter || buyerCards.reduce((m,c)=>Math.max(m, c.id||0), 0);
+  } catch(e) {}
+}
+function clearBuyerDraft() { try { localStorage.removeItem(BUYER_DRAFT_KEY); } catch(e) {} }
+
+function flashSave() {
+  const el = document.getElementById('saveStatus');
+  if (!el) return;
+  el.classList.add('show');
+  clearTimeout(flashSave._t);
+  flashSave._t = setTimeout(() => el.classList.remove('show'), 1200);
+}
+
+function addBuyerCard() {
+  const id = ++buyerCardCounter;
+  buyerCards.push({ id });
+  renderBuyerCards();
+  updateBuyerSubmitState();
+  saveBuyerDraft();
+  setTimeout(() => { const el = document.getElementById('bcard-'+id); if (el) el.scrollIntoView({ behavior:'smooth', block:'center' }); }, 30);
+}
+
+function removeBuyerCard(id) {
+  buyerCards = buyerCards.filter(c => c.id !== id);
+  renderBuyerCards(); updateBuyerSubmitState(); saveBuyerDraft();
+}
+
+function clearAllBuyer() {
+  if (buyerCards.length === 0) return;
+  if (!confirm('Clear all items? This cannot be undone.')) return;
+  buyerCards = []; buyerCardCounter = 0;
+  renderBuyerCards(); updateBuyerSubmitState(); clearBuyerDraft();
+}
+
+function renderBuyerCards() {
+  const container = document.getElementById('cardsContainer');
+  document.getElementById('totalCount').textContent = buyerCards.length;
+  if (buyerCards.length === 0) {
+    container.innerHTML = `<div class="empty-state"><h3>No Items Yet</h3><p>Click "+ Add Item" to start building your buying review sheet</p></div>`;
+    return;
+  }
+  const existingEmpty = container.querySelector('.empty-state');
+  if (existingEmpty) existingEmpty.remove();
+
+  buyerCards.forEach((c, idx) => {
+    if (document.getElementById('bcard-'+c.id)) {
+      const n = document.getElementById('bcard-'+c.id).querySelector('.card-number');
+      if (n) n.textContent = '#' + String(idx+1).padStart(2,'0');
+      return;
+    }
+    const el = document.createElement('div');
+    el.className = 'item-card';
+    el.id = 'bcard-' + c.id;
+    const hasPhoto = !!c.photo;
+    el.innerHTML = `
+      <div class="card-number">#${String(idx+1).padStart(2,'0')}</div>
+      <button class="card-remove" onclick="removeBuyerCard(${c.id})" title="Remove">×</button>
+      <div class="photo-zone ${hasPhoto?'has-photo':''}" title="Click to upload photo">
+        <input type="file" accept="image/*" onchange="handleBuyerPhoto(this, ${c.id})"/>
+        <img id="bphoto-${c.id}" src="${hasPhoto ? escapeAttr(c.photo) : ''}" style="display:${hasPhoto?'block':'none'}; width:100%; height:100%; object-fit:cover; position:absolute; inset:0;"/>
+        <div class="photo-placeholder" id="bph-${c.id}" style="display:${hasPhoto?'none':'flex'}">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+          </svg>Tap to add photo
+        </div>
+        <button class="photo-remove" onclick="removeBuyerPhoto(${c.id}); event.stopPropagation();">×</button>
+      </div>
+      <div class="card-body">
+        <div class="field-row full" style="margin-bottom:8px">
+          <div class="field"><label>Item Description</label>
+            <input type="text" data-key="description" value="${escapeAttr(c.description)}" placeholder="e.g. Floral Kurti, S-XL, 6 colours" oninput="onBuyerInput()"/></div>
+        </div>
+        <div class="numericals">
+          <div class="num-field"><label>Cost Price ₹</label><input type="number" id="cp-${c.id}" value="${escapeAttr(c.cp)}" placeholder="0" oninput="computeBuyerIMU(${c.id}); onBuyerInput()"/></div>
+          <div class="num-field"><label>MRP ₹</label><input type="number" id="mrp-${c.id}" value="${escapeAttr(c.mrp)}" placeholder="0" oninput="computeBuyerIMU(${c.id}); onBuyerInput()"/></div>
+          <div class="num-field"><label>IMU %</label><div class="imu-display" id="imu-${c.id}">—</div></div>
+          <div class="num-field"><label>MOQ (Units)</label><input type="number" id="moq-${c.id}" value="${escapeAttr(c.moq)}" placeholder="0" oninput="onBuyerInput()"/></div>
+          <div class="num-field"><label>Est. Sell-Through %</label><input type="number" id="st-${c.id}" value="${escapeAttr(c.st)}" placeholder="0" min="0" max="100" oninput="onBuyerInput()"/></div>
+          <div class="num-field"><label>Vendor / Market</label><input type="text" data-key="vendor" value="${escapeAttr(c.vendor)}" placeholder="Name" oninput="onBuyerInput()"/></div>
+        </div>
+        <div class="comment-row">
+          <label>Notes for Reviewers</label>
+          <input type="text" data-key="comment" value="${escapeAttr(c.comment)}" placeholder="Add comment or rationale…" oninput="onBuyerInput()"/>
+        </div>
+      </div>
+    `;
+    container.appendChild(el);
+    setTimeout(() => computeBuyerIMU(c.id), 0);
+  });
+
+  container.querySelectorAll('.item-card').forEach(el => {
+    const id = parseInt(el.id.replace('bcard-',''));
+    if (!buyerCards.find(c => c.id === id)) el.remove();
+  });
+}
+
+function onBuyerInput() { saveBuyerDraft(); updateBuyerSubmitState(); }
+
+function computeBuyerIMU(id) {
+  const cp = parseFloat(document.getElementById('cp-'+id).value);
+  const mrp = parseFloat(document.getElementById('mrp-'+id).value);
+  const el = document.getElementById('imu-'+id);
+  if (cp > 0 && mrp > 0 && mrp > cp) {
+    const imu = ((mrp - cp) / mrp * 100).toFixed(1);
+    el.textContent = imu + '%';
+    el.style.color = imu >= 40 ? 'var(--sage)' : imu >= 25 ? 'var(--discuss)' : 'var(--rust)';
+  } else {
+    el.textContent = '—';
+    el.style.color = 'var(--border)';
+  }
+}
+
+function updateBuyerSubmitState() {
+  const meta = document.getElementById('buyerName').value && document.getElementById('marketName').value;
+  const btn = document.getElementById('submitBtn');
+  if (btn) btn.disabled = !(meta && buyerCards.length > 0);
+}
+
+function handleBuyerPhoto(input, id) {
+  const file = input.files[0];
+  if (!file) return;
+  resizeImage(file, 1200, 0.85).then(dataUrl => {
+    const card = buyerCards.find(c => c.id === id);
+    if (card) card.photo = dataUrl;
+    const img = document.getElementById('bphoto-'+id);
+    const ph = document.getElementById('bph-'+id);
+    const zone = img ? img.closest('.photo-zone') : null;
+    if (img) { img.src = dataUrl; img.style.display = 'block'; }
+    if (ph) ph.style.display = 'none';
+    if (zone) zone.classList.add('has-photo');
+    saveBuyerDraft();
+  });
+}
+
+function removeBuyerPhoto(id) {
+  const card = buyerCards.find(c => c.id === id);
+  if (card) card.photo = '';
+  const img = document.getElementById('bphoto-'+id);
+  const ph = document.getElementById('bph-'+id);
+  const zone = img ? img.closest('.photo-zone') : null;
+  if (img) { img.src = ''; img.style.display = 'none'; }
+  if (ph) ph.style.display = 'flex';
+  if (zone) { zone.classList.remove('has-photo'); const fi = zone.querySelector('input[type=file]'); if (fi) fi.value = ''; }
+  saveBuyerDraft();
+}
+
+function resizeImage(file, maxDim, quality) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) { height = Math.round(height * maxDim / width); width = maxDim; }
+          else { width = Math.round(width * maxDim / height); height = maxDim; }
+        }
+        const c = document.createElement('canvas');
+        c.width = width; c.height = height;
+        c.getContext('2d').drawImage(img, 0, 0, width, height);
+        resolve(c.toDataURL('image/jpeg', quality));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function submitForReview() {
+  saveBuyerDraft();
+  const meta = {
+    buyer:    document.getElementById('buyerName').value.trim(),
+    market:   document.getElementById('marketName').value.trim(),
+    visitDate:document.getElementById('visitDate').value,
+    category: document.getElementById('category').value.trim()
+  };
+  if (!meta.buyer || !meta.market) { alert('Please fill Buyer Name and Market.'); return; }
+  if (buyerCards.length === 0) { alert('Add at least one item.'); return; }
+
+  const items = buyerCards.map(c => ({
+    description: c.description || '',
+    cp: c.cp || '', mrp: c.mrp || '', moq: c.moq || '', st: c.st || '',
+    vendor: c.vendor || '', comment: c.comment || '',
+    photoDataUrl: c.photo || ''
+  }));
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Submitting…';
+
+  try {
+    const res = await apiCall('submit', { meta, items });
+    onSubmitSuccess(res, meta);
+  } catch (err) {
+    alert('Submit failed: ' + err.message);
+    btn.disabled = false;
+    btn.textContent = 'Submit for Review →';
+  }
+}
+
+function onSubmitSuccess(res, meta) {
+  submittedMeta = meta;
+  submittedUrls = res.stageUrls;
+  clearBuyerDraft();
+  document.getElementById('urlsContent').innerHTML = `
+    <div class="url-block">
+      <div class="label">Step 1 — Design Lead</div>
+      <div class="url">${escapeHtml(res.stageUrls['design-lead'])}</div>
+      <div class="actions">
+        <button class="btn btn-add" onclick="copyText('${escapeJs(res.stageUrls['design-lead'])}')">Copy link</button>
+        <button class="btn btn-clear" onclick="openLink('${escapeJs(res.stageUrls['design-lead'])}')">Open</button>
+      </div>
+    </div>
+    <div class="url-block"><div class="label">Step 2 — Category Head (after Design Lead)</div><div class="url">${escapeHtml(res.stageUrls['category-head'])}</div></div>
+    <div class="url-block"><div class="label">Step 3 — Final Approver (after Category Head)</div><div class="url">${escapeHtml(res.stageUrls['final'])}</div></div>
+    <div class="url-block"><div class="label">View-only summary</div><div class="url">${escapeHtml(res.stageUrls['view'])}</div></div>
+    <p style="font-size:11px;color:#7a6a50;margin-top:8px">Each reviewer's page will show the next link to forward when they're done.</p>
+  `;
+  document.getElementById('urlsModal').classList.add('open');
+}
+
+function closeUrlsModal() {
+  document.getElementById('urlsModal').classList.remove('open');
+  buyerCards = []; buyerCardCounter = 0;
+  document.getElementById('buyerName').value = '';
+  document.getElementById('marketName').value = '';
+  document.getElementById('category').value = '';
+  try { document.getElementById('visitDate').valueAsDate = new Date(); } catch(e) {}
+  renderBuyerCards(); updateBuyerSubmitState();
+}
+
+function copyDesignLeadWhatsApp() {
+  const meta = submittedMeta || {};
+  const url = submittedUrls ? submittedUrls['design-lead'] : '';
+  const msg = `*ROZANA FASHION BUYING REVIEW*\n👤 Buyer: ${meta.buyer || '—'}\n🏪 Market: ${meta.market || '—'}\n📅 Date: ${meta.visitDate || 'Today'}\n🏷️ Category: ${meta.category || '—'}\n\n*Design Lead — please review:*\n${url}\n\nOnce you finish, your page will show the link for the Category Head.`;
+  copyText(msg);
+  alert('Copied — paste into the Fashion Buying WhatsApp group.');
+}
+
+// ============================================================
+//  REVIEW MODE
+// ============================================================
+function initReviewMode() {
+  document.getElementById('subtitle').textContent = STAGE_LABEL[MODE.stage] + ' Review';
+  document.getElementById('summaryStrip').style.display = 'flex';
+  document.getElementById('outflowWrap').style.display = MODE.stage === 'final' ? 'flex' : 'none';
+  showLoader(true);
+
+  const nameKey = 'rozana-reviewer-' + MODE.stage;
+  let name = localStorage.getItem(nameKey);
+  if (!name) {
+    promptReviewerName(STAGE_LABEL[MODE.stage], n => {
+      localStorage.setItem(nameKey, n);
+      loadSubmission();
+    });
+  } else {
+    loadSubmission();
+  }
+}
+
+function promptReviewerName(stageLabel, cb) {
+  document.getElementById('nameModalTitle').textContent = 'Welcome — ' + stageLabel;
+  document.getElementById('nameModal').classList.add('open');
+  document.getElementById('reviewerNameInput').focus();
+  window._nameCallback = cb;
+}
+function saveReviewerName() {
+  const v = document.getElementById('reviewerNameInput').value.trim();
+  if (!v) { document.getElementById('reviewerNameInput').focus(); return; }
+  document.getElementById('nameModal').classList.remove('open');
+  document.getElementById('reviewerNameInput').value = '';
+  if (window._nameCallback) { window._nameCallback(v); window._nameCallback = null; }
+}
+
+async function loadSubmission() {
+  try {
+    submissionData = await apiCall('get', { id: MODE.id });
+    renderReview();
+  } catch (err) {
+    document.getElementById('cardsContainer').innerHTML = `<div class="empty-state"><h3>Couldn't load</h3><p>${escapeHtml(err.message)}</p></div>`;
+  } finally {
+    showLoader(false);
+  }
+}
+
+function showLoader(b) { document.getElementById('loader').classList.toggle('show', !!b); }
+
+function renderReview() {
+  const sub = submissionData.submission;
+  const items = submissionData.items;
+
+  document.getElementById('headerMeta').innerHTML = `
+    <div class="meta-field"><label>Buyer</label><div class="ro-val">${escapeHtml(sub.buyer)}</div></div>
+    <div class="meta-field"><label>Market / Vendor</label><div class="ro-val">${escapeHtml(sub.market)}</div></div>
+    <div class="meta-field"><label>Visit Date</label><div class="ro-val">${escapeHtml(fmtDate(sub.visitDate))}</div></div>
+    <div class="meta-field"><label>Category</label><div class="ro-val">${escapeHtml(sub.category)}</div></div>
+  `;
+  document.getElementById('stageBar').style.display = 'flex';
+  updateStagePills(sub.currentStage);
+  const reviewerName = localStorage.getItem('rozana-reviewer-' + MODE.stage) || '—';
+  document.getElementById('stageReviewer').innerHTML = `Reviewing as <strong>${escapeHtml(reviewerName)}</strong> <span class="change" onclick="changeReviewerName()">change</span>`;
+
+  document.getElementById('toolbar').innerHTML = `
+    <span class="toolbar-label">${items.length} items</span>
+    <button class="btn btn-add" onclick="openFocus()">▶ Review one by one</button>
+    <button class="btn btn-export" onclick="openAdvance()">Send to Next Reviewer →</button>
+    <span class="save-status" id="saveStatus">✓ Saved</span>
+    <div class="item-count">Progress: <span id="totalCount">${countMyVerdicts()}/${items.length}</span></div>
+  `;
+
+  const container = document.getElementById('cardsContainer');
+  container.innerHTML = '';
+  items.forEach((it, idx) => container.appendChild(buildReviewCard(it, idx)));
+  updateSummaryCounts();
+}
+
+function changeReviewerName() {
+  promptReviewerName(STAGE_LABEL[MODE.stage], n => {
+    localStorage.setItem('rozana-reviewer-' + MODE.stage, n);
+    document.getElementById('stageReviewer').innerHTML = `Reviewing as <strong>${escapeHtml(n)}</strong> <span class="change" onclick="changeReviewerName()">change</span>`;
+  });
+}
+
+function updateStagePills(currentStage) {
+  STAGES.forEach(s => {
+    const el = document.getElementById('pill-' + s);
+    if (!el) return;
+    el.classList.remove('done','active');
+    const ci = STAGES.indexOf(currentStage);
+    const si = STAGES.indexOf(s);
+    if (currentStage === 'complete') el.classList.add('done');
+    else if (si < ci) el.classList.add('done');
+    else if (si === ci) el.classList.add('active');
+  });
+}
+
+function photoSrc(item) {
+  // Supabase Storage public URL stored directly on the row
+  return item.photoUrl || '';
+}
+
+function buildReviewCard(item, idx) {
+  const myVerdict = item[verdictCol(MODE.stage)] || null;
+  const myNote = item[noteCol(MODE.stage)] || '';
+  const upstream = upstreamStages(MODE.stage);
+  const upstreamBadges = upstream.map(s => {
+    const v = item[verdictCol(s)] || null;
+    const note = item[noteCol(s)] || '';
+    const cls = v || 'pending';
+    const label = v ? v.toUpperCase() : 'pending';
+    return `<span class="upstream-badge ${cls}"><span class="stage-name">${STAGE_LABEL[s]}:</span> ${label}${note?`<span class="note">— ${escapeHtml(note)}</span>`:''}</span>`;
+  }).join('');
+
+  const card = document.createElement('div');
+  card.className = 'item-card' + (myVerdict ? ' status-' + myVerdict : '');
+  card.id = 'rcard-' + item.itemId;
+  const src = photoSrc(item);
+  card.innerHTML = `
+    <div class="card-number">#${String(idx+1).padStart(2,'0')}</div>
+    ${upstream.length ? `<div class="upstream-row">${upstreamBadges}</div>` : ''}
+    <div class="photo-zone no-edit">
+      ${src ? `<img src="${escapeAttr(src)}" alt="" loading="lazy"/>` :
+        `<div class="photo-placeholder"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>No photo</div>`}
+    </div>
+    <div class="card-body">
+      <div class="field-row full" style="margin-bottom:8px">
+        <div class="field"><label>Item Description</label><div class="ro-val">${escapeHtml(item.description)}</div></div>
+      </div>
+      <div class="numericals">
+        <div class="num-field"><label>Cost Price ₹</label><div class="ro-val">${fmtNum(item.cp)}</div></div>
+        <div class="num-field"><label>MRP ₹</label><div class="ro-val">${fmtNum(item.mrp)}</div></div>
+        <div class="num-field"><label>IMU %</label><div class="imu-display">${item.imuPct !== '' && item.imuPct != null ? item.imuPct + '%' : '—'}</div></div>
+        <div class="num-field"><label>MOQ</label><div class="ro-val">${fmtNum(item.moq)}</div></div>
+        <div class="num-field"><label>Sell-Through %</label><div class="ro-val">${fmtNum(item.sellThroughPct)}</div></div>
+        <div class="num-field"><label>Vendor</label><div class="ro-val">${escapeHtml(item.vendor)}</div></div>
+      </div>
+      ${item.comment ? `<div class="comment-row"><label>Buyer's Note</label><div style="font-size:12px;color:#5a503a;padding:4px 0">${escapeHtml(item.comment)}</div></div>` : ''}
+      <div class="verdict-row">
+        <button class="verdict-btn accept ${myVerdict==='accept'?'active':''}" onclick="setReviewVerdict('${item.itemId}','accept')">✓ Accept</button>
+        <button class="verdict-btn discuss ${myVerdict==='discuss'?'active':''}" onclick="setReviewVerdict('${item.itemId}','discuss')">⚠ Discuss</button>
+        <button class="verdict-btn reject ${myVerdict==='reject'?'active':''}" onclick="setReviewVerdict('${item.itemId}','reject')">✕ Reject</button>
+      </div>
+      <div class="comment-row">
+        <label>${STAGE_LABEL[MODE.stage]} Note</label>
+        <input type="text" id="rnote-${item.itemId}" value="${escapeAttr(myNote)}" placeholder="Optional reason or note…" onblur="saveReviewNote('${item.itemId}')"/>
+      </div>
+    </div>
+  `;
+  return card;
+}
+
+function verdictCol(stage) { return ({'design-lead':'designLeadVerdict','category-head':'categoryHeadVerdict','final':'finalVerdict'})[stage]; }
+function noteCol(stage)    { return ({'design-lead':'designLeadNote','category-head':'categoryHeadNote','final':'finalNote'})[stage]; }
+function upstreamStages(stage) { const i = STAGES.indexOf(stage); return i <= 0 ? [] : STAGES.slice(0, i); }
+
+async function setReviewVerdict(itemId, verdict) {
+  const item = submissionData.items.find(x => x.itemId === itemId);
+  if (!item) return;
+  const cur = item[verdictCol(MODE.stage)];
+  const newVerdict = (cur === verdict) ? null : verdict;
+  item[verdictCol(MODE.stage)] = newVerdict;
+
+  const card = document.getElementById('rcard-' + itemId);
+  if (card) {
+    card.className = 'item-card' + (newVerdict ? ' status-' + newVerdict : '');
+    ['accept','discuss','reject'].forEach(v => {
+      const b = card.querySelector('.verdict-btn.' + v);
+      if (b) b.classList.toggle('active', newVerdict === v);
+    });
+  }
+  if (FOCUS_OPEN) renderFocusCard();
+  updateSummaryCounts();
+
+  const note = (document.getElementById('rnote-'+itemId) || {}).value || '';
+  const reviewerName = localStorage.getItem('rozana-reviewer-'+MODE.stage) || '';
+
+  try {
+    await apiCall('set-verdict', { id: MODE.id, itemId, stage: MODE.stage, verdict: newVerdict, note, reviewerName });
+    flashSave();
+  } catch (err) {
+    alert('Save failed: ' + err.message);
+  }
+  if (FOCUS_OPEN && newVerdict) setTimeout(() => focusGo(1), 250);
+}
+
+async function saveReviewNote(itemId) {
+  const item = submissionData.items.find(x => x.itemId === itemId);
+  if (!item) return;
+  const note = (document.getElementById('rnote-'+itemId) || {}).value || '';
+  if (item[noteCol(MODE.stage)] === note) return;
+  item[noteCol(MODE.stage)] = note;
+  const reviewerName = localStorage.getItem('rozana-reviewer-'+MODE.stage) || '';
+  try {
+    await apiCall('set-verdict', { id: MODE.id, itemId, stage: MODE.stage, verdict: item[verdictCol(MODE.stage)] || null, note, reviewerName });
+    flashSave();
+  } catch (err) { console.warn(err); }
+}
+
+function countMyVerdicts() {
+  if (!submissionData) return 0;
+  return submissionData.items.filter(i => i[verdictCol(MODE.stage)]).length;
+}
+
+function updateSummaryCounts() {
+  if (!submissionData) return;
+  let a=0,r=0,d=0,p=0,out=0;
+  submissionData.items.forEach(i => {
+    const v = i[verdictCol(MODE.stage)];
+    if (v === 'accept') a++;
+    else if (v === 'reject') r++;
+    else if (v === 'discuss') d++;
+    else p++;
+    if (v === 'accept') {
+      const cp = parseFloat(i.cp) || 0;
+      const moq = parseFloat(i.moq) || 0;
+      out += cp * moq;
+    }
+  });
+  document.getElementById('acceptCount').textContent = a;
+  document.getElementById('rejectCount').textContent = r;
+  document.getElementById('discussCount').textContent = d;
+  document.getElementById('pendingCount').textContent = p;
+  const tot = document.getElementById('totalCount');
+  if (tot) tot.textContent = (a+r+d) + '/' + submissionData.items.length;
+  const out_el = document.getElementById('totalOutflow');
+  if (out_el) out_el.textContent = '₹' + out.toLocaleString('en-IN');
+}
+
+async function openAdvance() {
+  const total = submissionData.items.length;
+  const reviewed = countMyVerdicts();
+  if (reviewed < total) {
+    if (!confirm(`${total - reviewed} item(s) still have no verdict. Send to next reviewer anyway? (You can come back to this link later.)`)) return;
+  }
+  const idx = STAGES.indexOf(MODE.stage);
+  const isFinal = idx === STAGES.length - 1;
+  document.getElementById('advanceTitle').textContent = isFinal ? 'Mark Review Complete' : 'Send to next reviewer';
+  document.getElementById('advanceText').textContent = isFinal
+    ? 'This is the final stage. Marking complete closes out the review.'
+    : `Forward this review to the ${STAGE_LABEL[STAGES[idx+1]]}.`;
+
+  const reviewerName = localStorage.getItem('rozana-reviewer-' + MODE.stage) || '';
+  try {
+    const res = await apiCall('advance', { id: MODE.id, fromStage: MODE.stage, reviewerName });
+    submissionData.submission.currentStage = res.nextStage;
+    updateStagePills(res.nextStage);
+    if (isFinal) {
+      document.getElementById('advanceUrlBlock').innerHTML = `
+        <div class="url-block">
+          <div class="label">View-only summary</div>
+          <div class="url">${escapeHtml(res.stageUrls['view'])}</div>
+          <div class="actions"><button class="btn btn-add" onclick="copyText('${escapeJs(res.stageUrls['view'])}')">Copy link</button></div>
+        </div>`;
+      document.getElementById('advanceCopyBtn').onclick = () => copyFinalWhatsApp(res.stageUrls['view']);
+      document.getElementById('advanceCopyBtn').textContent = 'Copy final summary for WhatsApp';
+    } else {
+      const nextUrl = res.stageUrls[res.nextStage];
+      document.getElementById('advanceUrlBlock').innerHTML = `
+        <div class="url-block">
+          <div class="label">Link for ${STAGE_LABEL[res.nextStage]}</div>
+          <div class="url">${escapeHtml(nextUrl)}</div>
+          <div class="actions">
+            <button class="btn btn-add" onclick="copyText('${escapeJs(nextUrl)}')">Copy link</button>
+            <button class="btn btn-clear" onclick="openLink('${escapeJs(nextUrl)}')">Open</button>
+          </div>
+        </div>`;
+      document.getElementById('advanceCopyBtn').onclick = () => copyStageWhatsApp(res.nextStage, nextUrl);
+      document.getElementById('advanceCopyBtn').textContent = `Copy WhatsApp for ${STAGE_LABEL[res.nextStage]}`;
+    }
+    document.getElementById('advanceModal').classList.add('open');
+  } catch (err) {
+    alert('Failed: ' + err.message);
+  }
+}
+
+function closeAdvanceModal() { document.getElementById('advanceModal').classList.remove('open'); }
+
+function copyStageWhatsApp(stage, url) {
+  const sub = submissionData.submission;
+  const msg = `*ROZANA FASHION BUYING REVIEW*\n👤 Buyer: ${sub.buyer || '—'}\n🏪 Market: ${sub.market || '—'}\n📅 Date: ${fmtDate(sub.visitDate)}\n🏷️ Category: ${sub.category || '—'}\n📦 Items: ${submissionData.items.length}\n\n*${STAGE_LABEL[stage]} — please review next:*\n${url}`;
+  copyText(msg);
+  alert('Copied — paste into the Fashion Buying WhatsApp group.');
+}
+function copyFinalWhatsApp(viewUrl) {
+  const sub = submissionData.submission;
+  const items = submissionData.items;
+  const a = items.filter(i => i.finalVerdict === 'accept').length;
+  const d = items.filter(i => i.finalVerdict === 'discuss').length;
+  const r = items.filter(i => i.finalVerdict === 'reject').length;
+  const out = items.filter(i => i.finalVerdict === 'accept').reduce((s,i)=> s + (parseFloat(i.cp)||0) * (parseFloat(i.moq)||0), 0);
+  const msg = `*ROZANA FASHION BUYING REVIEW — FINAL*\n👤 Buyer: ${sub.buyer || '—'}\n🏪 Market: ${sub.market || '—'}\n📅 ${fmtDate(sub.visitDate)} · 🏷️ ${sub.category || '—'}\n\n📦 Total: ${items.length} items\n✅ Accept: ${a}\n⚠️ Discuss: ${d}\n❌ Reject: ${r}\n💰 CP Outflow (Accepted): ₹${out.toLocaleString('en-IN')}\n\nSummary: ${viewUrl}`;
+  copyText(msg);
+  alert('Copied final summary — paste into WhatsApp.');
+}
+
+// ============================================================
+//  ONE-BY-ONE FOCUS MODE
+// ============================================================
+let FOCUS_OPEN = false;
+let FOCUS_IDX = 0;
+function openFocus() {
+  if (!submissionData || submissionData.items.length === 0) return;
+  FOCUS_OPEN = true;
+  const items = submissionData.items;
+  const firstPending = items.findIndex(i => !i[verdictCol(MODE.stage)]);
+  FOCUS_IDX = firstPending >= 0 ? firstPending : 0;
+  document.getElementById('focusMode').classList.add('open');
+  renderFocusCard();
+}
+function closeFocus() {
+  FOCUS_OPEN = false;
+  document.getElementById('focusMode').classList.remove('open');
+  renderReview();
+}
+function focusGo(delta) {
+  const items = submissionData.items;
+  const next = FOCUS_IDX + delta;
+  if (next < 0) return;
+  if (next >= items.length) { closeFocus(); return; }
+  FOCUS_IDX = next;
+  renderFocusCard();
+}
+function renderFocusCard() {
+  const items = submissionData.items;
+  const item = items[FOCUS_IDX];
+  if (!item) return;
+  document.getElementById('focusProgress').textContent = `Item ${FOCUS_IDX+1} of ${items.length}`;
+  document.getElementById('focusPrev').disabled = FOCUS_IDX === 0;
+  document.getElementById('focusNext').textContent = FOCUS_IDX === items.length - 1 ? 'Finish ✓' : 'Next →';
+  const card = buildReviewCard(item, FOCUS_IDX);
+  card.classList.add('focus-card');
+  card.querySelector('.card-number').style.display = 'none';
+  const body = document.getElementById('focusBody');
+  body.innerHTML = '';
+  body.appendChild(card);
+}
+
+// ============================================================
+//  VIEW MODE
+// ============================================================
+async function initViewMode() {
+  document.getElementById('subtitle').textContent = 'Review Summary';
+  document.getElementById('cardsContainer').style.display = 'none';
+  document.getElementById('summaryView').style.display = 'block';
+  showLoader(true);
+  try {
+    submissionData = await apiCall('/api/get', { id: MODE.id });
+    renderViewMode();
+  } catch (err) {
+    document.getElementById('summaryView').innerHTML = `<div class="empty-state"><h3>Couldn't load</h3><p>${escapeHtml(err.message)}</p></div>`;
+  } finally {
+    showLoader(false);
+  }
+}
+
+function renderViewMode() {
+  const sub = submissionData.submission;
+  const items = submissionData.items;
+  document.getElementById('headerMeta').innerHTML = `
+    <div class="meta-field"><label>Buyer</label><div class="ro-val">${escapeHtml(sub.buyer)}</div></div>
+    <div class="meta-field"><label>Market / Vendor</label><div class="ro-val">${escapeHtml(sub.market)}</div></div>
+    <div class="meta-field"><label>Date</label><div class="ro-val">${escapeHtml(fmtDate(sub.visitDate))}</div></div>
+    <div class="meta-field"><label>Category</label><div class="ro-val">${escapeHtml(sub.category)}</div></div>
+  `;
+  document.getElementById('stageBar').style.display = 'flex';
+  updateStagePills(sub.currentStage);
+  document.getElementById('stageReviewer').textContent = sub.currentStage === 'complete' ? 'Review complete' : 'In progress';
+  document.getElementById('toolbar').innerHTML = `
+    <span class="toolbar-label">${items.length} items</span>
+    <button class="btn btn-export" onclick="window.print()">Print / PDF</button>
+    <button class="btn btn-clear" onclick="copySummaryWhatsApp()">Copy WhatsApp Summary</button>
+  `;
+
+  const head = `<tr>
+    <th style="width:60px">#</th><th style="width:60px">Photo</th><th>Item</th>
+    <th>CP/MRP/IMU</th><th>MOQ</th><th>Vendor</th>
+    <th>Design Lead</th><th>Cat. Head</th><th>Final</th>
+  </tr>`;
+  const rows = items.map((it, idx) => {
+    const verdictCell = (stage) => {
+      const v = it[verdictCol(stage)] || '';
+      const note = it[noteCol(stage)] || '';
+      const cls = v || 'pending';
+      const label = v ? v.toUpperCase() : '—';
+      return `<td class="verdict ${cls}">${label}${note?`<div style="font-style:italic;color:#7a6a50;font-weight:400;text-transform:none;letter-spacing:0;margin-top:3px">${escapeHtml(note)}</div>`:''}</td>`;
+    };
+    const src = photoSrc(it);
+    return `<tr>
+      <td>${String(idx+1).padStart(2,'0')}</td>
+      <td>${src ? `<img class="item-thumb" src="${escapeAttr(src)}" loading="lazy"/>` : '—'}</td>
+      <td><strong>${escapeHtml(it.description)}</strong>${it.comment?`<div style="font-size:11px;color:#7a6a50;margin-top:3px">${escapeHtml(it.comment)}</div>`:''}</td>
+      <td style="font-family:'DM Mono',monospace">₹${fmtNum(it.cp)} / ₹${fmtNum(it.mrp)}<br/>${it.imuPct!==''&&it.imuPct!=null?it.imuPct+'%':'—'}</td>
+      <td style="font-family:'DM Mono',monospace">${fmtNum(it.moq)}</td>
+      <td>${escapeHtml(it.vendor)}</td>
+      ${verdictCell('design-lead')}${verdictCell('category-head')}${verdictCell('final')}
+    </tr>`;
+  }).join('');
+
+  let a=0,d=0,r=0,p=0,out=0;
+  items.forEach(i => {
+    const v = i.finalVerdict || '';
+    if (v === 'accept') a++; else if (v === 'discuss') d++; else if (v === 'reject') r++; else p++;
+    if (v === 'accept') out += (parseFloat(i.cp)||0) * (parseFloat(i.moq)||0);
+  });
+
+  document.getElementById('summaryView').innerHTML = `
+    <div style="margin-bottom:18px;padding:12px 14px;background:var(--card-bg);border:1px solid var(--border);border-radius:3px;font-size:12px;display:flex;gap:24px;flex-wrap:wrap">
+      <div><strong>Submitted:</strong> ${escapeHtml(fmtDateTime(sub.createdAt))}</div>
+      <div><strong>Design Lead:</strong> ${escapeHtml(sub.designLeadName || '—')} ${sub.designLeadCompletedAt ? '· ' + escapeHtml(fmtDateTime(sub.designLeadCompletedAt)) : ''}</div>
+      <div><strong>Category Head:</strong> ${escapeHtml(sub.categoryHeadName || '—')} ${sub.categoryHeadCompletedAt ? '· ' + escapeHtml(fmtDateTime(sub.categoryHeadCompletedAt)) : ''}</div>
+      <div><strong>Final:</strong> ${escapeHtml(sub.finalName || '—')} ${sub.finalCompletedAt ? '· ' + escapeHtml(fmtDateTime(sub.finalCompletedAt)) : ''}</div>
+    </div>
+    <div style="margin-bottom:18px;display:flex;gap:24px;flex-wrap:wrap;font-size:12px">
+      <div><span class="s-dot accept" style="display:inline-block"></span> Final Accepted: <strong>${a}</strong></div>
+      <div><span class="s-dot discuss" style="display:inline-block"></span> Final Discuss: <strong>${d}</strong></div>
+      <div><span class="s-dot reject" style="display:inline-block"></span> Final Rejected: <strong>${r}</strong></div>
+      <div><span class="s-dot pending" style="display:inline-block"></span> Pending: <strong>${p}</strong></div>
+      <div style="margin-left:auto"><strong style="color:var(--gold)">CP Outflow:</strong> ₹${out.toLocaleString('en-IN')}</div>
+    </div>
+    <table class="matrix">${head}${rows}</table>
+  `;
+}
+
+function copySummaryWhatsApp() {
+  const sub = submissionData.submission;
+  const items = submissionData.items;
+  let a=0,d=0,r=0,p=0,out=0;
+  items.forEach(i => {
+    const v = i.finalVerdict || '';
+    if (v === 'accept') a++; else if (v === 'discuss') d++; else if (v === 'reject') r++; else p++;
+    if (v === 'accept') out += (parseFloat(i.cp)||0) * (parseFloat(i.moq)||0);
+  });
+  const msg = `*ROZANA FASHION BUYING REVIEW*\n👤 ${sub.buyer || '—'} · 🏪 ${sub.market || '—'}\n📅 ${fmtDate(sub.visitDate)} · 🏷️ ${sub.category || '—'}\n\n📦 ${items.length} items\n✅ Accept: ${a}\n⚠️ Discuss: ${d}\n❌ Reject: ${r}\n🔄 Pending: ${p}\n💰 CP Outflow: ₹${out.toLocaleString('en-IN')}`;
+  copyText(msg);
+  alert('Copied — paste into WhatsApp.');
+}
+
+// ============================================================
+//  HELPERS
+// ============================================================
+function escapeHtml(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function escapeAttr(s) { return escapeHtml(s); }
+function escapeJs(s)   { return String(s == null ? '' : s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n'); }
+function fmtNum(v) { if (v === '' || v == null) return '—'; const n = parseFloat(v); return Number.isFinite(n) ? n.toLocaleString('en-IN') : '—'; }
+function fmtDate(s) { if (!s) return '—'; try { const d = new Date(s); return isNaN(d) ? s : d.toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'}); } catch(e){ return s; } }
+function fmtDateTime(s) { if (!s) return '—'; try { const d = new Date(s); return isNaN(d) ? s : d.toLocaleString('en-IN', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'}); } catch(e){ return s; } }
+function copyText(s) {
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s);
+  else { const ta = document.createElement('textarea'); ta.value = s; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+}
+function openLink(u) { window.open(u, '_blank'); }
+</script>
+</body>
